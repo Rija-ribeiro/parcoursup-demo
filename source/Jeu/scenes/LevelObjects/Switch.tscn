@@ -1,0 +1,81 @@
+[gd_scene load_steps=4 format=3 uid="uid://cuk1t5op6xox"]
+
+[ext_resource type="Texture2D" uid="uid://bch4fl2vkul2e" path="res://assets/sprites/switch.png" id="1_f1xpp"]
+
+[sub_resource type="GDScript" id="GDScript_ycdn8"]
+script/source = "extends Area2D
+
+enum mods{FALSE, TRUE, TOGGLE}
+@export var event:GameEvent
+@export var mod:mods = mods.TRUE
+@export var chanel:GameEvent.channels
+var circle_scale:Vector2
+
+func _ready() -> void:
+	if mod==mods.TOGGLE or event.is_triggered!=bool(mod):
+		circle_scale = Vector2.ONE
+	else:
+		circle_scale = Vector2.ZERO
+	body_entered.connect(func(_b):
+		if chanel == GameEvent.channels.live_only:
+			return
+		var value:bool
+		if mod == mods.TOGGLE:
+			circle_scale = Vector2.ZERO
+			value = not event.is_triggered
+		else:
+			value = bool(mod)
+		event.trigger(value, chanel))
+
+func update_circle(delta:float) -> void:
+	if mod==mods.TOGGLE or event.is_triggered!=bool(mod):
+		if circle_scale.x < 1:
+			circle_scale += Vector2.ONE*delta*4
+	else:
+		if circle_scale.x > 0:
+			circle_scale -= Vector2.ONE*delta*4
+	$circle2.scale = circle_scale
+	$circle3.scale = circle_scale
+	$circle4.scale = circle_scale
+	$circle2.rotate(delta)
+	$circle3.rotate(-2*delta)
+	$circle4.rotate(delta*3)
+
+func _physics_process(delta: float) -> void:
+	update_circle(delta)
+	if chanel == GameEvent.channels.live_only:
+		if mod == mods.TOGGLE:
+			push_error(\"toggle can't process with live only\")
+		if has_overlapping_bodies():
+			event.trigger(bool(mod), chanel)
+"
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_2dced"]
+
+[node name="Switch" type="Area2D"]
+z_index = -1
+collision_layer = 0
+collision_mask = 256
+script = SubResource("GDScript_ycdn8")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_2dced")
+
+[node name="circle2" type="Sprite2D" parent="."]
+texture = ExtResource("1_f1xpp")
+hframes = 4
+frame = 1
+
+[node name="circle3" type="Sprite2D" parent="."]
+texture = ExtResource("1_f1xpp")
+hframes = 4
+frame = 2
+
+[node name="circle4" type="Sprite2D" parent="."]
+texture = ExtResource("1_f1xpp")
+hframes = 4
+frame = 3
+
+[node name="circle1" type="Sprite2D" parent="."]
+texture = ExtResource("1_f1xpp")
+hframes = 4

@@ -1,0 +1,99 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Étoxis"
+run/main_scene="res://auto_load/Main.tscn"
+config/auto_accept_quit=false
+config/features=PackedStringArray("4.5", "Forward Plus")
+config/icon="res://assets/icons/icon.svg"
+
+[autoload]
+
+World="*res://auto_load/World.tscn"
+BetterTerrain="*res://addons/better-terrain/BetterTerrain.gd"
+
+[debug]
+
+gdscript/warnings/native_method_override=1
+
+[display]
+
+window/size/viewport_height=896
+window/size/mode=2
+window/stretch/mode="viewport"
+window/stretch/aspect="keep_height"
+
+[dotnet]
+
+project/assembly_name="Étoxis"
+
+[editor]
+
+movie_writer/ogv/encoding_speed=1
+movie_writer/ogv/keyframe_interval=25
+movie_writer/movie_file="/home/rija/Vidéos/neto.avi"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/better-terrain/plugin.cfg")
+
+[file_customization]
+
+folder_colors={
+"res://addons/": "purple",
+"res://assets/": "teal",
+"res://assets/fonts/": "teal",
+"res://assets/shaders/": "teal",
+"res://assets/sprites/": "teal",
+"res://auto_load/": "pink",
+"res://expansion/": "pink",
+"res://levels/": "orange",
+"res://scenes/": "orange",
+"res://scripts/": "red",
+"res://sounds/": "green"
+}
+
+[global_group]
+
+Grabable=""
+MultiLevel=""
+level_door=""
+Snitch=""
+Player="le groupe qui contients tous les joueurs du jeu"
+
+[gui]
+
+theme/custom="res://assets/ui/main_theme.tres"
+
+[input]
+
+ui_accept={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":4194309,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+, Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":4194310,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+, Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":32,"physical_keycode":0,"key_label":0,"unicode":32,"location":0,"echo":false,"script":null)
+]
+}
+
+[layer_names]
+
+2d_physics/layer_1="platforms"
+2d_physics/layer_5="OWplatforms"
+2d_physics/layer_9="player"
+2d_physics/layer_13="objects"
+2d_physics/layer_31="Water"
+2d_physics/layer_32="HHboxes"
+
+[physics]
+
+2d/default_gravity=1200.0
+common/physics_interpolation=true

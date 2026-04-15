@@ -1,0 +1,86 @@
+[gd_scene load_steps=8 format=3 uid="uid://bhote5amxrygr"]
+
+[ext_resource type="Script" uid="uid://cb8cuhsuk8s5q" path="res://scripts/classes/physics/ColoredPolygon2D.gd" id="1_coalf"]
+
+[sub_resource type="GDScript" id="GDScript_bu6ep"]
+script/source = "extends RigidBody2D
+
+var power := 1500
+var cooldown:float
+
+func _integrate_forces(state: PhysicsDirectBodyState2D) -> void:
+	if cooldown>0:
+		cooldown -= state.step
+		return
+
+	var object_array:Array[Object]
+	for i in state.get_contact_count():
+		var object = state.get_contact_collider_object(i)
+		if object not in object_array:
+			object_array.append(object)
+			if object is RigidBody2D:
+				cooldown = 0.1
+				$GPUParticles2D.restart()
+				$GPUParticles2D.emitting = true
+				object.apply_central_impulse(-state.get_contact_local_normal(i)*power)
+				apply_central_impulse(state.get_contact_local_normal(i)*power)
+"
+
+[sub_resource type="Gradient" id="Gradient_4vm2q"]
+colors = PackedColorArray(0.152941, 0.105882, 0.0745098, 1, 0.15, 0.1041, 0.0735, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_iveb1"]
+gradient = SubResource("Gradient_4vm2q")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Curve" id="Curve_4vm2q"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_iveb1"]
+curve = SubResource("Curve_4vm2q")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_gd7og"]
+particle_flag_disable_z = true
+emission_shape = 2
+emission_sphere_radius = 64.0
+spread = 180.0
+initial_velocity_min = 1.0
+initial_velocity_max = 100.0
+gravity = Vector3(0, 0, 0)
+alpha_curve = SubResource("CurveTexture_iveb1")
+
+[node name="Hutouform" type="Node2D"]
+z_index = 1
+
+[node name="StaticBody2D" type="StaticBody2D" parent="."]
+
+[node name="RigidBody2D" type="RigidBody2D" parent="."]
+collision_mask = 4096
+gravity_scale = 0.0
+lock_rotation = true
+contact_monitor = true
+max_contacts_reported = 4
+script = SubResource("GDScript_bu6ep")
+
+[node name="GPUParticles2D" type="GPUParticles2D" parent="RigidBody2D"]
+emitting = false
+texture = SubResource("GradientTexture2D_iveb1")
+lifetime = 3.0
+one_shot = true
+explosiveness = 1.0
+visibility_rect = Rect2(-192, -192, 384, 384)
+process_material = SubResource("ParticleProcessMaterial_gd7og")
+
+[node name="ColoredPolygon2D" type="CollisionPolygon2D" parent="RigidBody2D"]
+polygon = PackedVector2Array(-26.5, -64, 26.5, -64, 64, -26.5, 64, 26.5, 26.5, 64, -26.5, 64, -64, 26.5, -64, -26.5)
+script = ExtResource("1_coalf")
+color = Color(0.155327, 0.106622, 0.0769853, 1)
+metadata/_custom_type_script = "uid://cb8cuhsuk8s5q"
+
+[node name="PinJoint2D" type="PinJoint2D" parent="."]
+node_a = NodePath("../StaticBody2D")
+node_b = NodePath("../RigidBody2D")
+softness = 10.0

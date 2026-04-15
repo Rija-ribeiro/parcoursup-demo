@@ -1,0 +1,75 @@
+[gd_scene load_steps=6 format=3 uid="uid://c01dwfnsfrjjx"]
+
+[ext_resource type="Script" uid="uid://bxp8vgxk81l0a" path="res://scripts/classes/physics/ColoredShape2D.gd" id="1_0ynlg"]
+[ext_resource type="Script" uid="uid://b7attvksjlrkb" path="res://scripts/classes/detectors/HHBox.gd" id="2_exi1s"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_5va0c"]
+friction = 0.0
+
+[sub_resource type="GDScript" id="GDScript_jdt3a"]
+script/source = "extends PhysicalCharacter2D
+
+const RIGHT_LEFT_FORCE = Vector2.RIGHT*200
+const WALK_MAX_VELOCITY = 200
+var direction := Vector2.RIGHT
+
+func _physics_process(_delta: float) -> void:
+	if is_Gwall(direction):
+		turn()
+	if is_Gwall(Vector2.DOWN):
+		apply_capped_Gforce(RIGHT_LEFT_FORCE*direction, WALK_MAX_VELOCITY)
+		if $WallRay.is_colliding() or not $FloorRay.is_colliding():
+			turn()
+			apply_Gimpulse(WALK_MAX_VELOCITY*direction*1.2)
+
+	var pos:Vector2 = global_position+direction*40+Vector2.DOWN*35
+	$FloorRay.target_position = adjusted_to_gravity(to_local(pos))
+	pos = global_position+direction*30
+	$WallRay.target_position = adjusted_to_gravity(to_local(pos))
+
+func turn():
+	direction *= -1
+	apply_Gimpulse(Vector2.UP*WALK_MAX_VELOCITY)
+"
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_3kn01"]
+radius = 20.0
+height = 50.0
+
+[node name="Tipmy" type="RigidBody2D"]
+collision_layer = 4096
+collision_mask = 17
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_5va0c")
+contact_monitor = true
+max_contacts_reported = 8
+script = SubResource("GDScript_jdt3a")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+rotation = 1.5708
+shape = SubResource("CapsuleShape2D_3kn01")
+script = ExtResource("1_0ynlg")
+metadata/_custom_type_script = "uid://bxp8vgxk81l0a"
+
+[node name="FloorRay" type="RayCast2D" parent="."]
+target_position = Vector2(0, 0)
+collision_mask = 17
+collide_with_areas = true
+
+[node name="WallRay" type="RayCast2D" parent="."]
+target_position = Vector2(0, 0)
+collision_mask = 17
+
+[node name="HHBox" type="Area2D" parent="."]
+collision_layer = 2147483648
+collision_mask = 2147483648
+script = ExtResource("2_exi1s")
+live = 3.0
+damage = 1.0
+hit_on = 2
+hurted_by = 5
+metadata/_custom_type_script = "uid://b7attvksjlrkb"
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="HHBox"]
+rotation = 1.5708
+shape = SubResource("CapsuleShape2D_3kn01")

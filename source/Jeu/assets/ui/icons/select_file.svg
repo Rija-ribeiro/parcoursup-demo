@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="64" height="64" version="1.1" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<g stroke-linecap="round" stroke-linejoin="round">
+		<rect x="1.9604" y="1.9604" width="60.079" height="60.079" ry="9.8367" fill="#0d0d0d" stroke="#8f8f8f" stroke-width="3.9209" style="paint-order:markers stroke fill"/>
+		<rect x="7.9096" y="8.3554" width="29.405" height="43.019" fill="none" stroke="#b2b2b2" stroke-width="3" style="paint-order:markers stroke fill"/>
+		<path d="m58 58v-27h-31v-5c0-0.99888-1e-3 -1-1-1h-10c-0.96324 0-1 0.02895-1 1v32z" fill="#808080" stroke="#0d0d0d" stroke-width="3" style="paint-order:markers stroke fill"/>
+	</g>
+</svg>

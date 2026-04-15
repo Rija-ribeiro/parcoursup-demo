@@ -1,0 +1,70 @@
+[gd_scene load_steps=5 format=3 uid="uid://cg14bwgpfwx1x"]
+
+[ext_resource type="Script" uid="uid://bxp8vgxk81l0a" path="res://scripts/classes/physics/ColoredShape2D.gd" id="1_765st"]
+[ext_resource type="Script" uid="uid://drfanhose6jau" path="res://scripts/classes/detectors/GroupDetector.gd" id="2_wosci"]
+
+[sub_resource type="GDScript" id="GDScript_765st"]
+resource_name = "main"
+script/source = "extends RigidBody2D
+
+const MAX_DIST_SQUARED = (5*64)**2
+const FLING_POWER = 300.0
+
+
+var target:Node2D
+var last_target_pos:Vector2
+
+func get_dist() -> int:
+	if is_instance_valid(target):
+		if target.is_in_group(&\"Player\"): return 0
+		if target.is_in_group(&\"Snitch\"): return target.get_dist() + 1
+	return 100
+
+func _ready() -> void:
+	$SnitchDetector.sort_function = $SnitchDetector.snitch_sort_function
+
+
+func stay_here() -> void:
+	apply_central_force(-FLING_POWER*linear_velocity.normalized())
+
+func _physics_process(_delta: float) -> void:
+	if $PlayerDetector.detected:
+		stay_here()
+		target = $PlayerDetector.first()
+		last_target_pos = $PlayerDetector.first().global_position
+	elif $SnitchDetector.detected and $SnitchDetector.first().get_dist()<=get_dist():
+		if $SnitchDetector.first().get_dist()<100:
+			stay_here()
+			target = $SnitchDetector.first()
+			last_target_pos = $SnitchDetector.first().global_position
+	elif get_dist()<100:
+		if (last_target_pos-position).length_squared()<400:
+			target = null
+		apply_central_force((last_target_pos-position).normalized()*FLING_POWER)
+	else:
+		target = null
+	modulate.b = get_dist()/3.0
+"
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_765st"]
+
+[node name="FlySnitch" type="RigidBody2D" groups=["Snitch"]]
+collision_layer = 4096
+gravity_scale = 0.0
+script = SubResource("GDScript_765st")
+
+[node name="ColoredShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_765st")
+debug_color = Color(0, 1, 1, 1)
+script = ExtResource("1_765st")
+metadata/_custom_type_script = "uid://bxp8vgxk81l0a"
+
+[node name="PlayerDetector" type="RayCast2D" parent="."]
+script = ExtResource("2_wosci")
+group = &"Player"
+metadata/_custom_type_script = "uid://drfanhose6jau"
+
+[node name="SnitchDetector" type="RayCast2D" parent="."]
+script = ExtResource("2_wosci")
+group = &"Snitch"
+metadata/_custom_type_script = "uid://drfanhose6jau"

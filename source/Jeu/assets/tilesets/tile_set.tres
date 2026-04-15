@@ -1,0 +1,157 @@
+[gd_resource type="TileSet" load_steps=18 format=3 uid="uid://cla1lg3dye8yg"]
+
+[ext_resource type="Texture2D" uid="uid://c0qfygw4670pe" path="res://assets/tilesets/platforms.svg" id="1_fyd2g"]
+[ext_resource type="PackedScene" uid="uid://su2v1m0jnkr3" path="res://scenes/LevelObjects/platforms/Husuform.tscn" id="2_qtbs0"]
+[ext_resource type="PackedScene" uid="uid://bhote5amxrygr" path="res://scenes/LevelObjects/platforms/Hutouform.tscn" id="3_w21i8"]
+[ext_resource type="PackedScene" uid="uid://d0klknkmfn53e" path="res://scenes/LevelObjects/platforms/RotatingTerrin.tscn" id="4_bk2yn"]
+[ext_resource type="PackedScene" uid="uid://b6b1bq1g61nxx" path="res://scenes/LevelObjects/platforms/Tempform.tscn" id="5_fyd2g"]
+[ext_resource type="PackedScene" uid="uid://c01dwfnsfrjjx" path="res://scenes/LevelObjects/enemies/Tipmy.tscn" id="5_vvr83"]
+[ext_resource type="PackedScene" uid="uid://drq6vpfudnmd2" path="res://scenes/LevelObjects/enemies/Zimy.tscn" id="6_3khpw"]
+[ext_resource type="PackedScene" uid="uid://6mmxaaonby6h" path="res://scenes/LevelObjects/enemies/Humy.tscn" id="7_i4d7c"]
+[ext_resource type="PackedScene" uid="uid://ctmijs6eir8as" path="res://scenes/LevelObjects/enemies/cannon/SlaTac.tscn" id="9_fyd2g"]
+[ext_resource type="PackedScene" uid="uid://67ija2ircqrl" path="res://scenes/LevelObjects/Checkpoint.tscn" id="9_he30u"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_1hsoh"]
+friction = 0.5
+
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_62jie"]
+polygon = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_f8iuu"]
+polygon = PackedVector2Array(-32, -32, 32, -32, 32, 32)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_oiusc"]
+resource_name = "simple-platforms"
+texture = ExtResource("1_fyd2g")
+texture_region_size = Vector2i(72, 72)
+0:1/0 = 0
+0:1/0/probability = 0.0
+0:1/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_f8iuu")
+0:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+0:1/0/metadata/_better_terrain = {
+0: [2],
+&"symmetry": 7,
+&"type": 0
+}
+1:0/0 = 0
+1:0/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_62jie")
+1:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+1:0/0/metadata/_better_terrain = {
+0: [2],
+12: [2],
+&"symmetry": 7,
+&"type": 0
+}
+2:0/0 = 0
+2:0/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_62jie")
+2:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+2:0/0/metadata/_better_terrain = {
+0: [2],
+8: [2],
+12: [2],
+&"symmetry": 7,
+&"type": 0
+}
+2:1/0 = 0
+2:1/0/z_index = 1
+2:1/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_62jie")
+2:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, -32, 32, 0, 0)
+2:1/0/metadata/_better_terrain = {
+8: [2],
+&"symmetry": 7,
+&"type": 1
+}
+3:0/0 = 0
+3:0/0/z_index = 1
+3:0/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_62jie")
+3:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, -32, 32)
+3:0/0/metadata/_better_terrain = {
+8: [2],
+12: [2],
+&"symmetry": 7,
+&"type": 1
+}
+1:1/0 = 0
+1:1/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_62jie")
+1:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+1:1/0/metadata/_better_terrain = {
+0: [2],
+8: [2],
+&"symmetry": 4,
+&"type": 0
+}
+0:0/0 = 0
+0:0/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_62jie")
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+0:0/0/metadata/_better_terrain = {
+&"type": 0
+}
+4:1/0 = 0
+4:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+4:1/0/metadata/_better_terrain = {
+0: [2],
+4: [2],
+8: [2],
+12: [2],
+&"type": 0
+}
+4:0/0 = 0
+4:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, -32, 32, 32, 32, 32, -32, 0, 0)
+4:0/0/metadata/_better_terrain = {
+0: [2],
+4: [2],
+8: [2],
+&"symmetry": 7,
+&"type": 1
+}
+3:1/0 = 0
+3:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 0, 0, -32, 32)
+3:1/0/physics_layer_0/polygon_1/points = PackedVector2Array(32, -32, 0, 0, 32, 32)
+3:1/0/metadata/_better_terrain = {
+0: [2],
+8: [2],
+&"symmetry": 7,
+&"type": 1
+}
+
+[sub_resource type="TileSetScenesCollectionSource" id="TileSetScenesCollectionSource_j1hec"]
+resource_name = "compllex-platforms"
+scenes/1/scene = ExtResource("2_qtbs0")
+scenes/2/scene = ExtResource("3_w21i8")
+scenes/3/scene = ExtResource("4_bk2yn")
+scenes/4/scene = ExtResource("5_fyd2g")
+
+[sub_resource type="TileSetScenesCollectionSource" id="TileSetScenesCollectionSource_2tktb"]
+resource_name = "complex-enemies"
+scenes/1/scene = ExtResource("5_vvr83")
+scenes/2/scene = ExtResource("6_3khpw")
+scenes/3/scene = ExtResource("7_i4d7c")
+scenes/4/scene = ExtResource("9_fyd2g")
+
+[sub_resource type="TileSetScenesCollectionSource" id="TileSetScenesCollectionSource_2t8fs"]
+scenes/1/scene = ExtResource("9_he30u")
+
+[resource]
+tile_size = Vector2i(64, 64)
+occlusion_layer_0/light_mask = 1
+physics_layer_0/collision_layer = 1
+physics_layer_0/collision_mask = 0
+physics_layer_0/physics_material = SubResource("PhysicsMaterial_1hsoh")
+navigation_layer_0/layers = 1
+sources/0 = SubResource("TileSetAtlasSource_oiusc")
+sources/1 = SubResource("TileSetScenesCollectionSource_j1hec")
+sources/2 = SubResource("TileSetScenesCollectionSource_2tktb")
+sources/3 = SubResource("TileSetScenesCollectionSource_2t8fs")
+metadata/_better_terrain = {
+"decoration": ["Decoration", Color(0.411765, 0.411765, 0.411765, 1), 3, [], {
+"path": "res://addons/better-terrain/icons/Decoration.svg"
+}],
+"terrains": [["wall", Color(0, 0, 0, 1), 0, [2], {
+&"path": ""
+}], ["dwall", Color(0.25, 0.25, 0.25, 1), 0, [2], {
+&"path": ""
+}], ["platforms", Color(0.46108374, 0.8146838, 0.44643345, 1), 2, [], {
+&"path": ""
+}]],
+"version": "0.2"
+}

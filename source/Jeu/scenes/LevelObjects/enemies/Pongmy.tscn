@@ -1,0 +1,51 @@
+[gd_scene load_steps=7 format=3 uid="uid://dby7hjv8tjefy"]
+
+[ext_resource type="Script" uid="uid://bxp8vgxk81l0a" path="res://scripts/classes/physics/ColoredShape2D.gd" id="1_cudg0"]
+[ext_resource type="Script" uid="uid://b7attvksjlrkb" path="res://scripts/classes/detectors/HHBox.gd" id="2_hri1o"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_dywbp"]
+bounce = 0.5
+
+[sub_resource type="GDScript" id="GDScript_bfxgj"]
+script/source = "extends PhysicalCharacter2D
+
+const VELOCITY = 300
+const FORCE = 100
+
+func _ready() -> void:
+	set_velocity(Vector2.from_angle(randf()*2*PI)*100)
+
+func _physics_process(_delta: float) -> void:
+	apply_capped_force(linear_velocity.normalized()*FORCE, 100)
+"
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_1seuy"]
+radius = 20.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_2r1tl"]
+radius = 20.0
+
+[node name="Pongmy" type="RigidBody2D"]
+collision_layer = 4096
+physics_material_override = SubResource("PhysicsMaterial_dywbp")
+gravity_scale = 0.0
+script = SubResource("GDScript_bfxgj")
+metadata/_custom_type_script = "uid://df2spvm12w4g7"
+
+[node name="ColoredShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_1seuy")
+script = ExtResource("1_cudg0")
+metadata/_custom_type_script = "uid://bxp8vgxk81l0a"
+
+[node name="HHBox" type="Area2D" parent="."]
+collision_layer = 2147483648
+collision_mask = 2147483648
+script = ExtResource("2_hri1o")
+live = 3.0
+damage = 1.0
+hit_on = 2
+hurted_by = 5
+metadata/_custom_type_script = "uid://b7attvksjlrkb"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HHBox"]
+shape = SubResource("CircleShape2D_2r1tl")

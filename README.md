@@ -5,6 +5,10 @@ Pour chaque projet, vous trouverez :
 - le code source dans `source`.
 - sa documentation ci-dessous.
 
+
+## Jeu:
+Un jeu est actuellement en cours de développemment. Comme c'est un projet relativemment conséquant, j'ai pris la peine de faire un court clip vidéo de présentationque vous trouverez dans la racine. Si vous souhaitez tout de même consulter le code source vous le trouverez dans `source`.
+
 ## Beltmatic Solver :
 [Beltmatic](https://beltmatic.fandom.com/wiki/Beltmatic_Wiki) est un jeu vidéo. Le but est de créer des chaînes de production qui fabriquent des nombres à l'aide de chiffres élémentaires et d'opérateurs mathématiques. BeltmaticSolver est un algorithme permettant de trouver la façon la plus rapide de générer le nombre souhaité, en fonction des nombres élémentaires et opérateurs que nous avons déjà débloqué dans le jeu.
 

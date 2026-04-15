@@ -1,0 +1,769 @@
+[gd_scene load_steps=20 format=3 uid="uid://bi2gjwktos7s0"]
+
+[ext_resource type="Texture2D" uid="uid://duu1pphs6baox" path="res://assets/sprites/balle.png" id="1_b71xe"]
+[ext_resource type="Texture2D" uid="uid://bg82341venjkj" path="res://assets/ui/icons/select_file.svg" id="1_n6gmj"]
+[ext_resource type="Script" uid="uid://jxccxbl4scha" path="res://scripts/classes/menu/Menu.gd" id="1_xkei7"]
+[ext_resource type="Script" uid="uid://dlbye4h4hq4uh" path="res://scripts/classes/menu/MenuGroup.gd" id="2_ftq4g"]
+[ext_resource type="Script" uid="uid://ii1qy0acio5k" path="res://scripts/classes/menu/MenuLinkButton.gd" id="5_ftq4g"]
+[ext_resource type="PackedScene" uid="uid://bcbno4bi074yg" path="res://scenes/Levels/VideoExemple.tscn" id="6_fm6y4"]
+
+[sub_resource type="GDScript" id="GDScript_fm8ys"]
+script/source = "extends Node
+const SETTINGS_PATH = \"user://settings.tres\"
+@export var group:MenuGroup
+@export var main_menu:Menu
+@export var game_menu:Menu
+
+func _enter_tree() -> void:
+	get_tree().paused = true
+
+	var settings:Settings
+	if FileAccess.file_exists(SETTINGS_PATH):
+		settings = ResourceLoader.load(SETTINGS_PATH)
+	else:
+		settings = Settings.new()
+		settings.resource_path = SETTINGS_PATH
+	World.settings = settings
+
+func _ready() -> void:
+	main_menu.display()
+
+#region Inputs
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		quit_app()
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		if event.keycode == KEY_ESCAPE:
+			if not get_tree().paused:
+				pause()
+#endregion
+
+#region Pause action
+func pause() -> void:
+	game_menu.display()
+	get_tree().paused = true
+	$UI.show()
+
+func resume() -> void:
+	get_tree().paused = false
+	group.set_menu_path([])
+	$UI.hide()
+#endregion
+
+#region Game action
+
+func play_game(save: Save) -> void:
+	while save.resource_path in World.settings.recent_saves_paths:
+		World.settings.recent_saves_paths.erase(save.resource_path)
+	World.settings.recent_saves_paths.insert(0, save.resource_path)
+	World.host_game(save)
+	resume()
+
+func join_game(server_IP:String) -> void:
+	World.join_game(server_IP)
+	resume()
+
+func exit_game() -> void:
+	await World.quit()
+	group.set_menu_path([])
+	main_menu.display()
+#endregion
+
+func quit_app() -> void:
+	exit_game()
+	ResourceSaver.save(World.settings)
+	get_tree().quit()
+"
+
+[sub_resource type="Resource" id="Resource_fm6y4"]
+script = ExtResource("2_ftq4g")
+metadata/_custom_type_script = "uid://dlbye4h4hq4uh"
+
+[sub_resource type="GDScript" id="GDScript_ftq4g"]
+resource_name = "resume"
+script/source = "extends Button
+
+signal play_game(save:Save)
+
+func _ready() -> void:
+	visibility_changed.connect(
+		func () -> void: disabled = not is_instance_valid(get_last_save())
+	)
+	pressed.connect(
+		func (): play_game.emit(get_last_save())
+	)
+
+func get_last_save() -> Save:
+	for path in World.settings.recent_saves_paths:
+		if not FileAccess.file_exists(path): continue
+		var result := ResourceLoader.load(path)
+		if is_instance_valid(result): return result
+	return null
+"
+
+[sub_resource type="GDScript" id="GDScript_fm6y4"]
+script/source = "extends Menu
+
+signal play_game(save:Save)
+
+func _ready() -> void:
+	visibility_changed.connect(
+		func () -> void:
+			var folder := OS.get_user_data_dir()
+			var i := 0
+			while true:
+				var path := folder + \"/save\" + str(i) + \".tres\"
+				if not FileAccess.file_exists(path):
+					$Path/LineEdit.placeholder_text = path
+					break
+				i += 1
+	)
+	$Create.pressed.connect(
+		func () -> void:
+			var save := Save.new()
+			if $Path/LineEdit.text:
+				save.resource_path = $Path/LineEdit.text
+			else:
+				save.resource_path = $Path/LineEdit.placeholder_text
+			play_game.emit(save)
+	)
+"
+
+[sub_resource type="GDScript" id="GDScript_wuta0"]
+script/source = "extends FileDialog
+
+signal play_game(save:Save)
+
+func _ready() -> void:
+	current_dir = OS.get_system_dir(OS.SYSTEM_DIR_DESKTOP)
+	file_selected.connect(func(path:String):
+		var save:Save = ResourceLoader.load(path)
+		save.resource_path = path
+		if is_instance_valid(save):
+			play_game.emit(save)
+	)
+"
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_n81vi"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.1, 0.1, 0.1, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="GDScript" id="GDScript_gf2wu"]
+resource_name = "gameSlots"
+script/source = "extends GridContainer
+
+signal play_game(save:Save)
+
+func _ready() -> void:
+	visibility_changed.connect(
+		func() -> void:
+			for child in get_children():
+				child.queue_free()
+			for path in World.settings.recent_saves_paths:
+				if not FileAccess.file_exists(path): continue
+				var save:Save = ResourceLoader.load(path)
+				save.resource_path = path
+				var child := Button.new()
+				child.text = path.split(\"/\")[-1]
+				child.text = child.text.split(\"\\\\\")[-1]
+				child.text = child.text.split(\".\")[0]
+				child.pressed.connect(play_game.emit.bind(save))
+				child.custom_minimum_size = Vector2(350,0)
+				add_child(child)
+	)
+"
+
+[sub_resource type="GDScript" id="GDScript_4cth7"]
+resource_name = "join"
+script/source = "extends Button
+
+signal join_game(server_IP:String)
+func _ready() -> void:
+	pressed.connect(func(): join_game.emit($\"../IP\".text))
+"
+
+[sub_resource type="GDScript" id="GDScript_4pwys"]
+script/source = "extends HSlider
+
+func _ready() -> void:
+	value = World.settings.fps
+	_value_changed(value)
+
+func _value_changed(v:float) -> void:
+	Engine.max_fps = int(v)
+	World.settings.fps = v
+"
+
+[sub_resource type="GDScript" id="GDScript_8nq57"]
+script/source = "extends HSlider
+
+func _ready() -> void:
+	value = World.settings.oversampling
+	_value_changed(value)
+
+func _value_changed(v:float) -> void:
+	if v==0.0:
+		get_viewport().oversampling = false
+	else:
+		get_viewport().oversampling = true
+		get_viewport().oversampling_override = v
+	World.settings.oversampling = v
+"
+
+[sub_resource type="GDScript" id="GDScript_tgnv7"]
+resource_name = "exemple"
+script/source = "extends CanvasItem
+
+@export var scene:PackedScene
+@export var root:Node
+
+func _ready() -> void:
+	visibility_changed.connect(
+		func ():
+			if is_visible_in_tree():
+				root.add_child(scene.instantiate())
+			else:
+				
+				for child in root.get_children():
+					child.queue_free()
+	)
+"
+
+[sub_resource type="FoldableGroup" id="FoldableGroup_fm6y4"]
+allow_folding_all = true
+
+[sub_resource type="GDScript" id="GDScript_mex5b"]
+resource_name = "actionMapp"
+script/source = "extends FoldableContainer
+
+@export var action:Glob.keys
+var container := VBoxContainer.new()
+var button_add := Button.new()
+
+func get_action() -> Action:
+	return World.settings.actions[action]
+
+func _ready() -> void:
+	add_child(container)
+	button_add.toggle_mode = true
+	switch_off_button_add()
+	button_add.pressed.connect(button_add.set_text.bind(\"(...)\"))
+	container.add_child(button_add)
+	for event:InputEvent in get_action().inputs:
+		add_event_button(event)
+
+func switch_off_button_add() -> void:
+	button_add.text = \"Add +\"
+	button_add.set_pressed(false)
+
+func add_event_button(event:InputEvent) -> void:
+	var button := Button.new()
+	button.text = event.as_text()
+	button.pressed.connect(remove_event.bind(button, event))
+	container.add_child(button)
+
+func remove_event(button:Button, event:InputEvent) -> void:
+	button.queue_free()
+	get_action().inputs.erase(event)
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		if event.keycode == KEY_ESCAPE:
+			switch_off_button_add()
+	if (
+		event is InputEventKey
+		or event is InputEventMouseButton
+		or event is InputEventJoypadButton
+		or (
+			event is InputEventJoypadMotion
+			and abs(event.axis_value) > 0.75
+		)
+	) and button_add.is_pressed():
+		get_action().inputs.append(event)
+		add_event_button(event)
+		switch_off_button_add()
+"
+
+[node name="Main" type="Node" node_paths=PackedStringArray("main_menu", "game_menu")]
+process_mode = 3
+script = SubResource("GDScript_fm8ys")
+group = SubResource("Resource_fm6y4")
+main_menu = NodePath("UI/Margin/MainMenu")
+game_menu = NodePath("UI/Margin/GameMenu")
+
+[node name="UI" type="CanvasLayer" parent="."]
+layer = 3
+
+[node name="ColorRect" type="ColorRect" parent="UI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.584314)
+
+[node name="Margin" type="MarginContainer" parent="UI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 30
+
+[node name="MainMenu" type="VBoxContainer" parent="UI/Margin"]
+visible = false
+layout_mode = 2
+alignment = 1
+script = ExtResource("1_xkei7")
+groupe = SubResource("Resource_fm6y4")
+metadata/_custom_type_script = "uid://jxccxbl4scha"
+
+[node name="Resume" type="Button" parent="UI/Margin/MainMenu"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Resume"
+script = SubResource("GDScript_ftq4g")
+
+[node name="Play" type="Button" parent="UI/Margin/MainMenu" node_paths=PackedStringArray("menu")]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Play"
+script = ExtResource("5_ftq4g")
+menu = NodePath("../../PlayGame")
+metadata/_custom_type_script = "uid://ii1qy0acio5k"
+
+[node name="Settings" type="Button" parent="UI/Margin/MainMenu" node_paths=PackedStringArray("menu")]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Settings"
+script = ExtResource("5_ftq4g")
+menu = NodePath("../../Settings")
+metadata/_custom_type_script = "uid://ii1qy0acio5k"
+
+[node name="Quit" type="Button" parent="UI/Margin/MainMenu"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Quit"
+
+[node name="PlayGame" type="VBoxContainer" parent="UI/Margin"]
+visible = false
+layout_mode = 2
+alignment = 1
+script = ExtResource("1_xkei7")
+groupe = SubResource("Resource_fm6y4")
+metadata/_custom_type_script = "uid://jxccxbl4scha"
+
+[node name="New" type="Button" parent="UI/Margin/PlayGame" node_paths=PackedStringArray("menu")]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "New"
+script = ExtResource("5_ftq4g")
+menu = NodePath("../../NewGame")
+metadata/_custom_type_script = "uid://ii1qy0acio5k"
+
+[node name="Load" type="Button" parent="UI/Margin/PlayGame" node_paths=PackedStringArray("menu")]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Load"
+script = ExtResource("5_ftq4g")
+menu = NodePath("../../LoadGame")
+metadata/_custom_type_script = "uid://ii1qy0acio5k"
+
+[node name="Join" type="Button" parent="UI/Margin/PlayGame" node_paths=PackedStringArray("menu")]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Join"
+script = ExtResource("5_ftq4g")
+menu = NodePath("../../JoinGame")
+metadata/_custom_type_script = "uid://ii1qy0acio5k"
+
+[node name="Back" type="Button" parent="UI/Margin/PlayGame"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.535, 0.457, 0.374, 1)
+text = "Back"
+script = ExtResource("5_ftq4g")
+group = SubResource("Resource_fm6y4")
+metadata/_custom_type_script = "uid://ii1qy0acio5k"
+
+[node name="NewGame" type="VBoxContainer" parent="UI/Margin"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 40
+alignment = 1
+script = SubResource("GDScript_fm6y4")
+groupe = SubResource("Resource_fm6y4")
+metadata/_custom_type_script = "uid://jxccxbl4scha"
+
+[node name="Create" type="Button" parent="UI/Margin/NewGame"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Create"
+
+[node name="Path" type="HBoxContainer" parent="UI/Margin/NewGame"]
+layout_mode = 2
+alignment = 1
+
+[node name="FileDialog" type="FileDialog" parent="UI/Margin/NewGame/Path"]
+title = "Save's path"
+size = Vector2i(1592, 392)
+access = 2
+filters = PackedStringArray("*.tres;Godot Resources;text/plain")
+use_native_dialog = true
+
+[node name="Label" type="Label" parent="UI/Margin/NewGame/Path"]
+layout_mode = 2
+text = "Path :"
+
+[node name="LineEdit" type="LineEdit" parent="UI/Margin/NewGame/Path"]
+custom_minimum_size = Vector2(700, 0)
+layout_mode = 2
+
+[node name="SelectFile" type="TextureButton" parent="UI/Margin/NewGame/Path"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+texture_normal = ExtResource("1_n6gmj")
+stretch_mode = 4
+
+[node name="MODES" type="Label" parent="UI/Margin/NewGame"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.957369, 0.611971, 0.758398, 1)
+text = "MODES"
+horizontal_alignment = 1
+vertical_alignment = 2
+
+[node name="VBoxContainer2" type="HBoxContainer" parent="UI/Margin/NewGame"]
+layout_mode = 2
+alignment = 1
+
+[node name="TextureButton" type="TextureButton" parent="UI/Margin/NewGame/VBoxContainer2"]
+layout_mode = 2
+size_flags_horizontal = 4
+texture_normal = ExtResource("1_b71xe")
+
+[node name="Back" type="Button" parent="UI/Margin/NewGame"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.535, 0.457, 0.374, 1)
+text = "Back"
+script = ExtResource("5_ftq4g")
+group = SubResource("Resource_fm6y4")
+metadata/_custom_type_script = "uid://ii1qy0acio5k"
+
+[node name="LoadGame" type="VBoxContainer" parent="UI/Margin"]
+visible = false
+layout_mode = 2
+alignment = 1
+script = ExtResource("1_xkei7")
+groupe = SubResource("Resource_fm6y4")
+metadata/_custom_type_script = "uid://jxccxbl4scha"
+
+[node name="Import" type="Button" parent="UI/Margin/LoadGame"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Import"
+
+[node name="FileDialog" type="FileDialog" parent="UI/Margin/LoadGame"]
+title = "Open a File"
+ok_button_text = "Open"
+file_mode = 0
+access = 2
+filters = PackedStringArray("*.tres", "*.res")
+use_native_dialog = true
+script = SubResource("GDScript_wuta0")
+
+[node name="RecentSaves" type="PanelContainer" parent="UI/Margin/LoadGame"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_n81vi")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/Margin/LoadGame/RecentSaves"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="UI/Margin/LoadGame/RecentSaves/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.975237, 0.781828, 0.705988, 1)
+text = "RECENTS GAMES :"
+horizontal_alignment = 1
+
+[node name="Slots" type="GridContainer" parent="UI/Margin/LoadGame/RecentSaves/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+columns = 3
+script = SubResource("GDScript_gf2wu")
+
+[node name="Back" type="Button" parent="UI/Margin/LoadGame"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.535, 0.457, 0.374, 1)
+text = "Back"
+script = ExtResource("5_ftq4g")
+group = SubResource("Resource_fm6y4")
+metadata/_custom_type_script = "uid://ii1qy0acio5k"
+
+[node name="JoinGame" type="VBoxContainer" parent="UI/Margin"]
+visible = false
+layout_mode = 2
+alignment = 1
+script = ExtResource("1_xkei7")
+groupe = SubResource("Resource_fm6y4")
+metadata/_custom_type_script = "uid://jxccxbl4scha"
+
+[node name="IP" type="LineEdit" parent="UI/Margin/JoinGame"]
+custom_minimum_size = Vector2(350, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "localhost"
+placeholder_text = "Server IP"
+expand_to_text_length = true
+caret_blink_interval = 0.1
+
+[node name="Join" type="Button" parent="UI/Margin/JoinGame"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Join"
+script = SubResource("GDScript_4cth7")
+
+[node name="Back" type="Button" parent="UI/Margin/JoinGame"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.535, 0.457, 0.374, 1)
+text = "Back"
+script = ExtResource("5_ftq4g")
+group = SubResource("Resource_fm6y4")
+metadata/_custom_type_script = "uid://ii1qy0acio5k"
+
+[node name="GameMenu" type="VBoxContainer" parent="UI/Margin"]
+visible = false
+layout_mode = 2
+alignment = 1
+script = ExtResource("1_xkei7")
+groupe = SubResource("Resource_fm6y4")
+metadata/_custom_type_script = "uid://jxccxbl4scha"
+
+[node name="Resume" type="Button" parent="UI/Margin/GameMenu"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Resume"
+
+[node name="Settings" type="Button" parent="UI/Margin/GameMenu" node_paths=PackedStringArray("menu")]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Settings"
+script = ExtResource("5_ftq4g")
+menu = NodePath("../../Settings")
+metadata/_custom_type_script = "uid://ii1qy0acio5k"
+
+[node name="Main menu" type="Button" parent="UI/Margin/GameMenu"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Main menu"
+
+[node name="Settings" type="VBoxContainer" parent="UI/Margin"]
+visible = false
+layout_mode = 2
+alignment = 1
+script = ExtResource("1_xkei7")
+groupe = SubResource("Resource_fm6y4")
+metadata/_custom_type_script = "uid://jxccxbl4scha"
+
+[node name="Video" type="Button" parent="UI/Margin/Settings" node_paths=PackedStringArray("menu")]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Video"
+script = ExtResource("5_ftq4g")
+menu = NodePath("../../Video")
+metadata/_custom_type_script = "uid://ii1qy0acio5k"
+
+[node name="Controls" type="Button" parent="UI/Margin/Settings" node_paths=PackedStringArray("menu")]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Controls"
+script = ExtResource("5_ftq4g")
+menu = NodePath("../../Controls")
+metadata/_custom_type_script = "uid://ii1qy0acio5k"
+
+[node name="Back" type="Button" parent="UI/Margin/Settings"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.535, 0.457, 0.374, 1)
+text = "Back"
+script = ExtResource("5_ftq4g")
+group = SubResource("Resource_fm6y4")
+metadata/_custom_type_script = "uid://ii1qy0acio5k"
+
+[node name="Video" type="VBoxContainer" parent="UI/Margin"]
+visible = false
+layout_mode = 2
+alignment = 1
+script = ExtResource("1_xkei7")
+groupe = SubResource("Resource_fm6y4")
+metadata/_custom_type_script = "uid://jxccxbl4scha"
+
+[node name="GridContainer" type="GridContainer" parent="UI/Margin/Video"]
+layout_mode = 2
+columns = 2
+
+[node name="FPS" type="Label" parent="UI/Margin/Video/GridContainer"]
+layout_mode = 2
+text = "Video FPS"
+
+[node name="FPS value" type="HSlider" parent="UI/Margin/Video/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 30.0
+max_value = 120.0
+value = 30.0
+script = SubResource("GDScript_4pwys")
+
+[node name="Video quality" type="Label" parent="UI/Margin/Video/GridContainer"]
+layout_mode = 2
+text = "Video quality"
+
+[node name="Video quality value" type="HSlider" parent="UI/Margin/Video/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 16.0
+step = 0.0
+script = SubResource("GDScript_8nq57")
+
+[node name="Exemple" type="CenterContainer" parent="UI/Margin/Video" node_paths=PackedStringArray("root")]
+clip_contents = true
+layout_mode = 2
+size_flags_vertical = 3
+script = SubResource("GDScript_tgnv7")
+scene = ExtResource("6_fm6y4")
+root = NodePath("Control")
+
+[node name="Control" type="Control" parent="UI/Margin/Video/Exemple"]
+layout_mode = 2
+
+[node name="Back" type="Button" parent="UI/Margin/Video"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.535, 0.457, 0.374, 1)
+text = "Back"
+script = ExtResource("5_ftq4g")
+group = SubResource("Resource_fm6y4")
+metadata/_custom_type_script = "uid://ii1qy0acio5k"
+
+[node name="Controls" type="VBoxContainer" parent="UI/Margin"]
+layout_mode = 2
+alignment = 1
+script = ExtResource("1_xkei7")
+groupe = SubResource("Resource_fm6y4")
+metadata/_custom_type_script = "uid://jxccxbl4scha"
+
+[node name="GridContainer2" type="GridContainer" parent="UI/Margin/Controls"]
+layout_mode = 2
+columns = 2
+
+[node name="Left" type="FoldableContainer" parent="UI/Margin/Controls/GridContainer2"]
+layout_mode = 2
+size_flags_horizontal = 3
+folded = true
+title = "left"
+foldable_group = SubResource("FoldableGroup_fm6y4")
+script = SubResource("GDScript_mex5b")
+
+[node name="Right" type="FoldableContainer" parent="UI/Margin/Controls/GridContainer2"]
+layout_mode = 2
+size_flags_horizontal = 3
+folded = true
+title = "right"
+foldable_group = SubResource("FoldableGroup_fm6y4")
+script = SubResource("GDScript_mex5b")
+action = 1
+
+[node name="Jump" type="FoldableContainer" parent="UI/Margin/Controls/GridContainer2"]
+layout_mode = 2
+size_flags_horizontal = 3
+folded = true
+title = "jump"
+foldable_group = SubResource("FoldableGroup_fm6y4")
+script = SubResource("GDScript_mex5b")
+action = 2
+
+[node name="Down" type="FoldableContainer" parent="UI/Margin/Controls/GridContainer2"]
+layout_mode = 2
+size_flags_horizontal = 3
+folded = true
+title = "down"
+foldable_group = SubResource("FoldableGroup_fm6y4")
+script = SubResource("GDScript_mex5b")
+action = 3
+
+[node name="Rush" type="FoldableContainer" parent="UI/Margin/Controls/GridContainer2"]
+layout_mode = 2
+size_flags_horizontal = 3
+folded = true
+title = "rush"
+foldable_group = SubResource("FoldableGroup_fm6y4")
+script = SubResource("GDScript_mex5b")
+action = 4
+
+[node name="Grab" type="FoldableContainer" parent="UI/Margin/Controls/GridContainer2"]
+layout_mode = 2
+size_flags_horizontal = 3
+folded = true
+title = "grab"
+foldable_group = SubResource("FoldableGroup_fm6y4")
+script = SubResource("GDScript_mex5b")
+action = 5
+
+[node name="Back" type="Button" parent="UI/Margin/Controls"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.535, 0.457, 0.374, 1)
+text = "Back"
+script = ExtResource("5_ftq4g")
+group = SubResource("Resource_fm6y4")
+metadata/_custom_type_script = "uid://ii1qy0acio5k"
+
+[connection signal="play_game" from="UI/Margin/MainMenu/Resume" to="." method="play_game"]
+[connection signal="pressed" from="UI/Margin/MainMenu/Quit" to="." method="quit_app"]
+[connection signal="play_game" from="UI/Margin/NewGame" to="." method="play_game"]
+[connection signal="file_selected" from="UI/Margin/NewGame/Path/FileDialog" to="UI/Margin/NewGame/Path/LineEdit" method="set_text"]
+[connection signal="pressed" from="UI/Margin/NewGame/Path/SelectFile" to="UI/Margin/NewGame/Path/FileDialog" method="show"]
+[connection signal="pressed" from="UI/Margin/LoadGame/Import" to="UI/Margin/LoadGame/FileDialog" method="show"]
+[connection signal="play_game" from="UI/Margin/LoadGame/FileDialog" to="." method="play_game"]
+[connection signal="play_game" from="UI/Margin/LoadGame/RecentSaves/VBoxContainer/Slots" to="." method="play_game"]
+[connection signal="join_game" from="UI/Margin/JoinGame/Join" to="." method="join_game"]
+[connection signal="pressed" from="UI/Margin/GameMenu/Resume" to="." method="resume"]
+[connection signal="pressed" from="UI/Margin/GameMenu/Main menu" to="." method="exit_game"]

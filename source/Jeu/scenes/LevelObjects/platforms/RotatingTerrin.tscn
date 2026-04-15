@@ -1,0 +1,29 @@
+[gd_scene load_steps=5 format=3 uid="uid://d0klknkmfn53e"]
+
+[ext_resource type="Script" uid="uid://bxp8vgxk81l0a" path="res://scripts/classes/physics/ColoredShape2D.gd" id="1_lcmcj"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_4thdd"]
+friction = 0.5
+
+[sub_resource type="GDScript" id="GDScript_ljs16"]
+script/source = "extends AnimatableBody2D
+
+@export var velocity := 0.5
+
+func _physics_process(delta: float) -> void:
+	rotate(delta*velocity)
+"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_in8e0"]
+size = Vector2(128, 128)
+
+[node name="RotatingTerrin" type="AnimatableBody2D"]
+collision_mask = 0
+physics_material_override = SubResource("PhysicsMaterial_4thdd")
+script = SubResource("GDScript_ljs16")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_in8e0")
+debug_color = Color(0, 0, 0, 1)
+script = ExtResource("1_lcmcj")
+metadata/_custom_type_script = "uid://bxp8vgxk81l0a"

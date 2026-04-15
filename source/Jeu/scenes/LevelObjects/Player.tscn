@@ -1,0 +1,572 @@
+[gd_scene load_steps=32 format=3 uid="uid://b1uvq3wcphqu6"]
+
+[ext_resource type="Script" uid="uid://b7attvksjlrkb" path="res://scripts/classes/detectors/HHBox.gd" id="1_4wrjf"]
+[ext_resource type="Script" uid="uid://drt75vf72sr7u" path="res://scripts/classes/physics/CPhyMaterial.gd" id="1_fj45a"]
+[ext_resource type="Texture2D" uid="uid://bfkga4554l4q0" path="res://assets/sprites/player.svg" id="2_aby13"]
+[ext_resource type="Script" uid="uid://bdk5l28dhdu4p" path="res://scripts/classes/state machines/SMMachine.gd" id="3_2c8bd"]
+[ext_resource type="Shader" uid="uid://3b27u5uuah67" path="res://assets/shaders/DeadPixel.gdshader" id="4_1n5vd"]
+[ext_resource type="Script" uid="uid://b83wyhr7rr3qu" path="res://scripts/classes/NodeLink2D.gd" id="4_aby13"]
+[ext_resource type="Script" uid="uid://dqhpjjmhw7pke" path="res://scripts/classes/physics/Rope2D.gd" id="7_h26u1"]
+[ext_resource type="Script" uid="uid://dakrnq1887ro" path="res://scripts/classes/physics/JointSettings2D.gd" id="8_0aue2"]
+[ext_resource type="Texture2D" uid="uid://rcmjp4x1dm0e" path="res://assets/sprites/line textures/BreathMeter.svg" id="8_1n5vd"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_qvcyg"]
+script = ExtResource("1_fj45a")
+volume = 1.25
+metadata/_custom_type_script = "uid://drt75vf72sr7u"
+
+[sub_resource type="GDScript" id="GDScript_x3kok"]
+resource_name = "main_script"
+script/source = "extends Animal
+
+var last_checkpoint:Vector2
+@onready var profile = $Profile
+@onready var water_detector = $WaterDetector
+var auth := Authorizer.new()
+var direction := Vector2.RIGHT
+var hurt_cooldown:float
+
+func _ready() -> void:
+	$Profile.set_multiplayer_authority(int(str(name).trim_prefix(\"player\")))
+	if multiplayer.is_server():
+		$HHBox.live = World.save.player_live
+	if name == \"player\"+str(multiplayer.get_unique_id()):
+		$Profile.set_multiplayer_authority(multiplayer.get_unique_id())
+		World.camera.target = self
+		World.camera.teleport()
+		$Sprite2D.modulate = World.settings.player_color
+	else:
+		$Sprite2D.modulate = Color.DARK_GRAY
+	auth.add_condition(&\"rush\")
+	auth.add_condition(&\"dbjump\")
+	auth.add_timer(&\"hit\", 0.15)
+	await get_tree().physics_frame
+
+func unlock_moves() -> void:
+	auth.unlock(&\"dbjump\")
+	auth.unlock(&\"rush\")
+
+func set_braking(value:bool) -> void:
+	if value:
+		physics_material_override.friction = 0.5
+	else:
+		physics_material_override.friction = 0
+
+func is_on_floor() -> bool:
+	return is_Gwall(Vector2.DOWN)
+
+func _physics_process(delta: float) -> void:
+	if hurt_cooldown>0.0:
+		$HHBox.hurt_enabled = false
+		hurt_cooldown -= delta
+	else:
+		$HHBox.hurt_enabled = true
+
+func on_hurt(box: HHBox) -> void:
+	hurt_cooldown = 0.75
+	if box._hit_on(0):
+		set_position.call_deferred(last_checkpoint)
+		linear_velocity = Vector2.ZERO
+		angular_velocity = 0.0
+		rotation = 0.0
+		unlock_moves()
+	else:
+		apply_Gimpulse(Vector2.UP*600)
+	$SMMachine.set_curent_state(\"fall\")
+
+func on_death() -> void:
+	await World.go_to(\"level0\", 0)
+	#World.save.time += 600.0
+	$HHBox.live = World.save.player_max_live
+"
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_fdrub"]
+radius = 16.0
+height = 48.0
+
+[sub_resource type="GDScript" id="GDScript_j4p2y"]
+resource_name = "label"
+script/source = "extends Label
+func _ready() -> void:
+	text = World.settings.player_name
+	
+
+func _process(_delta: float) -> void:
+	position = (
+		get_parent().get_parent().get_screen_transform().origin
+		-size/2.0
+		+Vector2.UP*60
+	)
+"
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_1n5vd"]
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_h26u1"]
+width = 350
+height = 350
+noise = SubResource("FastNoiseLite_1n5vd")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_h26u1"]
+shader = ExtResource("4_1n5vd")
+shader_parameter/noise = SubResource("NoiseTexture2D_h26u1")
+shader_parameter/force = 0.0
+
+[sub_resource type="GDScript" id="GDScript_h26u1"]
+script/source = "extends ColorRect
+
+var force:float
+func _physics_process(delta: float) -> void:
+	if not multiplayer.is_server(): return
+	var target_force = 0.3-$\"../../HHBox\".live/World.save.player_max_live*0.3
+	if force > target_force:
+		force -= delta*0.1
+	elif force < target_force:
+		force += delta*0.1
+	material.set_shader_parameter(\"force\", force)
+"
+
+[sub_resource type="Gradient" id="Gradient_2c8bd"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_13pod"]
+gradient = SubResource("Gradient_2c8bd")
+width = 500
+height = 500
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_rgf0k"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:rotation")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath(".:linear_velocity")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+properties/3/path = NodePath(".:angular_velocity")
+properties/3/spawn = true
+properties/3/replication_mode = 1
+
+[sub_resource type="GDScript" id="GDScript_fn76u"]
+resource_name = "Profile"
+script/source = "extends Node
+
+
+@export var old_inputs_status:Array[bool]
+@export var new_inputs_status:Array[bool]
+
+func _enter_tree() -> void:
+	old_inputs_status.resize(Glob.keys.size())
+	new_inputs_status.resize(Glob.keys.size())
+
+func is_event(keycode:int) -> bool:
+	return Input.is_key_pressed(keycode)
+
+func _physics_process(_delta: float) -> void:
+	if not is_multiplayer_authority():return
+	var inputs_status:Array[bool]
+	for input_name in Glob.keys.values():
+		var action:Action = World.settings.actions[input_name]
+		if is_instance_valid(action):
+			inputs_status.append(action.is_pressed())
+		else:
+			inputs_status.append(false)
+	old_inputs_status = new_inputs_status
+	new_inputs_status = inputs_status
+
+func get_axis(negative:Glob.keys, positive:Glob.keys) -> int:
+	var value := 0
+	if is_pressed(negative): value -= 1
+	if is_pressed(positive): value += 1
+	return value
+
+func is_pressed(input_name:Glob.keys) -> bool:
+	return new_inputs_status[input_name]
+
+func is_just_pressed(input_name:Glob.keys) -> bool:
+	return new_inputs_status[input_name] and not old_inputs_status[input_name]
+"
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_lprg5"]
+properties/0/path = NodePath(".:old_inputs_status")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:new_inputs_status")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath("../CanvasLayer/Label:text")
+properties/2/spawn = true
+properties/2/replication_mode = 2
+
+[sub_resource type="GDScript" id="GDScript_m3qoj"]
+resource_name = "fall_state"
+script/source = "extends SMState
+
+func _physics_update(_delta:float) -> void:
+	root.set_braking(true)
+	if root.is_on_floor(): root.unlock_moves()
+	if root.profile.is_pressed(Glob.keys.down):
+		root.set_collision_mask_value(5, false)
+	else:
+		root.set_collision_mask_value(5, true)
+	
+"
+
+[sub_resource type="GDScript" id="GDScript_sobbe"]
+resource_name = "horizontal_state"
+script/source = "extends SMState
+const H_FORCE = 1500.0
+const H_MAX_VELOCITY = 300.0
+
+
+func _physics_update(_delta:float) -> void:
+	var axis:Vector2 = (
+		Vector2.RIGHT
+		* root.profile.get_axis(Glob.keys.left, Glob.keys.right)
+	)
+	if axis:
+		root.set_braking(false)
+		root.direction = axis
+		root.apply_capped_Gforce(axis*H_FORCE, H_MAX_VELOCITY)
+"
+
+[sub_resource type="GDScript" id="GDScript_4wrjf"]
+resource_name = "down_state"
+script/source = "extends SMState
+
+const DOWN_FORCE = 2000.0
+
+func _physics_update(_delta:float) -> void:
+	if root.profile.is_pressed(Glob.keys.down):
+		root.apply_Gforce(Vector2.DOWN*DOWN_FORCE)
+"
+
+[sub_resource type="GDScript" id="GDScript_oguxt"]
+resource_name = "rush_state"
+script/source = "extends SMState
+const RUSH_VELOCITY = 600.0
+
+
+func _want_enter() -> bool:
+	if not root.profile.is_just_pressed(Glob.keys.rush): return false
+	if not root.auth.is_unlocked(&\"rush\"): return false
+	return true
+
+func _enter(_from:String) -> void:
+	root.auth.lock(&\"rush\")
+	root.set_velocity(Vector2.ZERO)
+	root.apply_Gimpulse(root.direction*RUSH_VELOCITY)
+	machine.set_curent_state(\"fall\")
+"
+
+[sub_resource type="GDScript" id="GDScript_6geh6"]
+resource_name = "jump_state"
+script/source = "extends SMState
+
+const JUMP_VELOCITY = 870.0
+const DBJUMP_VELOCITY = 500.0
+
+
+
+func _want_enter() -> bool:
+	if not root.profile.is_just_pressed(Glob.keys.jump): return false
+	if root.is_on_floor(): return true
+	if root.auth.is_unlocked(&\"dbjump\"): return true
+	return false
+
+func set_vy_to_zero() -> void:
+	root.set_axis_Gvelocity(Vector2.UP)
+
+func _enter(_from:String) -> void:
+	set_vy_to_zero()
+	if root.is_on_floor():
+		root.apply_Gimpulse(Vector2.UP*JUMP_VELOCITY)
+	else:
+		root.auth.lock(&\"dbjump\")
+		root.apply_Gimpulse(Vector2.UP*DBJUMP_VELOCITY)
+
+func _physics_update(_delta:float) -> void:
+	root.set_braking(false)
+	if not root.profile.is_pressed(Glob.keys.jump):
+		set_vy_to_zero()
+		machine.set_curent_state(\"fall\")
+	if root.get_axis_Gvelocity(Vector2.DOWN)>=0:
+		machine.set_curent_state(\"fall\")
+
+func _exit(_to:String) -> void:
+	root.set_braking(true)
+"
+
+[sub_resource type="GDScript" id="GDScript_i8aor"]
+resource_name = "grab_state"
+script/source = "extends SMState
+
+@export var line:NodeLink2D
+@export var rope:Rope2D
+const MAX_LENTH_SQUARED = (5*64)**2
+const BOOST = 0.3
+
+func _ready() -> void:
+	line.offsets[0] = rope.nodes.offset_a
+
+func grab() -> void:
+	rope.nodes.path_b = NodePath()
+	rope.reset_length = INF
+	for node:Node2D in get_tree().get_nodes_in_group(\"Grabable\"):
+		var delta_pos:Vector2 = node.global_position-root.global_position
+		var dist_to_node := delta_pos.length()
+		if dist_to_node>MAX_LENTH_SQUARED: continue
+		if Math.cos_alfa(delta_pos, -root.get_gravity())<0.0: continue
+		if dist_to_node>rope.reset_length: continue
+		rope.node_b = node
+		line.nodes[1] = node
+		rope.reset_length = dist_to_node
+
+
+func _physics_update(_delta:float) -> void:
+	if not is_instance_valid(rope.node_b):
+		if root.profile.is_just_pressed(Glob.keys.grab):
+			grab()
+	elif not root.profile.is_pressed(Glob.keys.grab):
+		root.apply_impulse(root.linear_velocity*BOOST)
+		line.nodes[1] = root
+		root.unlock_moves()
+		rope.nodes.path_b = NodePath()
+"
+
+[sub_resource type="Resource" id="Resource_b3tga"]
+script = ExtResource("8_0aue2")
+path_a = NodePath("../../..")
+offset_a = Vector2(0, -16)
+path_b = NodePath("../../..")
+metadata/_custom_type_script = "uid://dakrnq1887ro"
+
+[sub_resource type="GDScript" id="GDScript_fj45a"]
+resource_name = "swim"
+script/source = "extends SMState
+
+const GRAB_FORCE = 1500.0
+const SWIM_FORCE = 700
+
+func _want_enter() -> bool:
+	return root.water_detector.has_overlapping_areas()
+
+func _enter(_from:String) -> void:
+	$CanvasLayer/BreathMeter.can_breathe = false
+
+func _physics_update(_delta:float) -> void:
+	root.set_braking(false)
+	var force := Vector2(
+		root.profile.get_axis(Glob.keys.left, Glob.keys.right),
+		root.profile.get_axis(Glob.keys.jump, Glob.keys.down)
+	)
+	if root.get_colliding_bodies():
+		force *= GRAB_FORCE
+	else:
+		force *= SWIM_FORCE
+	root.apply_Gforce(force)
+	if not root.water_detector.has_overlapping_areas():
+		machine.set_curent_state(\"fall\")
+
+func _exit(_to:String) -> void:
+	root.set_braking(true)
+	$CanvasLayer/BreathMeter.can_breathe = true
+"
+
+[sub_resource type="GDScript" id="GDScript_qvcyg"]
+resource_name = "breath meter"
+script/source = "extends TextureProgressBar
+
+@export var can_breathe := true
+signal hurt(value:float, delta:float)
+
+func _ready() -> void:
+	modulate.a = 0.0
+	max_value = 20.0
+	value = max_value
+
+func _physics_process(delta: float) -> void:
+	if can_breathe: value += 2.0*delta
+	else: value -= delta
+	if value==max_value: modulate.a -= 4.0*delta
+	elif value==0: hurt.emit(1, delta)
+	else: modulate.a += 4.0*delta
+	modulate.a = clampf(modulate.a, 0.0, 1.0)
+	
+"
+
+[node name="Player" type="RigidBody2D" node_paths=PackedStringArray("hhbox") groups=["MultiLevel", "Player"]]
+z_index = 9
+collision_layer = 4352
+collision_mask = 17
+physics_material_override = SubResource("PhysicsMaterial_qvcyg")
+center_of_mass_mode = 1
+center_of_mass = Vector2(0, 16)
+continuous_cd = 2
+contact_monitor = true
+max_contacts_reported = 5
+linear_damp = 1.0
+angular_damp = 4.0
+script = SubResource("GDScript_x3kok")
+hhbox = NodePath("HHBox")
+angle_presision = 0.7
+metadata/_custom_type_script = "uid://c3605clp8n2kj"
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+shape = SubResource("CapsuleShape2D_fdrub")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="Label" type="Label" parent="CanvasLayer"]
+visible = false
+grow_horizontal = 2
+grow_vertical = 2
+text = "
+
+"
+horizontal_alignment = 1
+script = SubResource("GDScript_j4p2y")
+
+[node name="ColorRect" type="ColorRect" parent="CanvasLayer"]
+material = SubResource("ShaderMaterial_h26u1")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = SubResource("GDScript_h26u1")
+
+[node name="HHBox" type="Area2D" parent="."]
+visible = false
+collision_layer = 2147483648
+collision_mask = 2147483648
+script = ExtResource("1_4wrjf")
+hit_mod = 1
+live = 5.0
+hit_on = 4
+hurted_by = 3
+metadata/_custom_type_script = "uid://b7attvksjlrkb"
+
+[node name="Collision" type="CollisionShape2D" parent="HHBox"]
+shape = SubResource("CapsuleShape2D_fdrub")
+
+[node name="WaterDetector" type="Area2D" parent="."]
+visible = false
+collision_layer = 0
+collision_mask = 1073741824
+
+[node name="Collision" type="CollisionShape2D" parent="WaterDetector"]
+shape = SubResource("CapsuleShape2D_fdrub")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+rotation = 1.5708
+texture = ExtResource("2_aby13")
+
+[node name="PointLight2D" type="PointLight2D" parent="."]
+visible = false
+color = Color(1, 0, 0, 1)
+energy = 5.78
+range_layer_min = -1
+shadow_enabled = true
+shadow_filter = 2
+texture = SubResource("GradientTexture2D_13pod")
+height = 604.0
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("SceneReplicationConfig_rgf0k")
+
+[node name="Profile" type="Node" parent="."]
+script = SubResource("GDScript_fn76u")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="Profile"]
+replication_config = SubResource("SceneReplicationConfig_lprg5")
+
+[node name="SMMachine" type="Node" parent="." node_paths=PackedStringArray("root")]
+script = ExtResource("3_2c8bd")
+root = NodePath("..")
+curent_state = "fall"
+metadata/_custom_type_script = "uid://bdk5l28dhdu4p"
+
+[node name="fall" type="Node" parent="SMMachine" node_paths=PackedStringArray("machine")]
+script = SubResource("GDScript_m3qoj")
+machine = NodePath("..")
+auto_exits = Array[String](["rush", "jump", "swim"])
+combine_with = Array[String](["horizontal", "down", "grab"])
+metadata/_custom_type_script = "uid://dtxs5ngfqjhio"
+
+[node name="horizontal" type="Node" parent="SMMachine" node_paths=PackedStringArray("machine")]
+script = SubResource("GDScript_sobbe")
+machine = NodePath("..")
+metadata/_custom_type_script = "uid://dtxs5ngfqjhio"
+
+[node name="down" type="Node" parent="SMMachine" node_paths=PackedStringArray("machine")]
+script = SubResource("GDScript_4wrjf")
+machine = NodePath("..")
+metadata/_custom_type_script = "uid://dtxs5ngfqjhio"
+
+[node name="rush" type="Node" parent="SMMachine" node_paths=PackedStringArray("machine")]
+script = SubResource("GDScript_oguxt")
+machine = NodePath("..")
+metadata/_custom_type_script = "uid://dtxs5ngfqjhio"
+
+[node name="jump" type="Node" parent="SMMachine" node_paths=PackedStringArray("machine")]
+script = SubResource("GDScript_6geh6")
+machine = NodePath("..")
+auto_exits = Array[String](["rush", "swim"])
+combine_with = Array[String](["horizontal", "grab"])
+metadata/_custom_type_script = "uid://dtxs5ngfqjhio"
+
+[node name="grab" type="Node" parent="SMMachine" node_paths=PackedStringArray("line", "rope", "machine")]
+script = SubResource("GDScript_i8aor")
+line = NodePath("NodeLink2D")
+rope = NodePath("Node")
+machine = NodePath("..")
+metadata/_custom_type_script = "uid://dtxs5ngfqjhio"
+
+[node name="NodeLink2D" type="Node2D" parent="SMMachine/grab" node_paths=PackedStringArray("nodes")]
+z_index = -24
+script = ExtResource("4_aby13")
+nodes = [NodePath("../../.."), NodePath("../../..")]
+color = Color(0.8515625, 0.39916992, 0.39916992, 1)
+width = 5.0
+metadata/_custom_type_script = "uid://b83wyhr7rr3qu"
+
+[node name="Node" type="Node" parent="SMMachine/grab"]
+script = ExtResource("7_h26u1")
+force_by_px = 100.0
+nodes = SubResource("Resource_b3tga")
+may_shrink = true
+
+[node name="swim" type="Node" parent="SMMachine" node_paths=PackedStringArray("machine")]
+script = SubResource("GDScript_fj45a")
+machine = NodePath("..")
+metadata/_custom_type_script = "uid://dtxs5ngfqjhio"
+
+[node name="CanvasLayer" type="CanvasLayer" parent="SMMachine/swim"]
+
+[node name="BreathMeter" type="TextureProgressBar" parent="SMMachine/swim/CanvasLayer"]
+modulate = Color(0.6796875, 0.9324341, 1, 1)
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -100.0
+offset_top = -64.0
+offset_right = 100.0
+offset_bottom = -44.0
+grow_horizontal = 2
+grow_vertical = 0
+step = 0.0
+value = 100.0
+texture_progress = ExtResource("8_1n5vd")
+tint_progress = Color(0.56, 0.756, 0.8, 0.6627451)
+script = SubResource("GDScript_qvcyg")
+
+[connection signal="on_death" from="HHBox" to="." method="on_death"]
+[connection signal="on_death" from="HHBox" to="SMMachine/swim/CanvasLayer/BreathMeter" method="_ready"]
+[connection signal="on_hurt" from="HHBox" to="." method="on_hurt"]
+[connection signal="hurt" from="SMMachine/swim/CanvasLayer/BreathMeter" to="HHBox" method="hurt_from_null"]

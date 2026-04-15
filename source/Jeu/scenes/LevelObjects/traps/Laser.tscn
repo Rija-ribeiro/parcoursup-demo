@@ -1,0 +1,29 @@
+[gd_scene load_steps=2 format=3 uid="uid://cmt82olg1lmh5"]
+
+[sub_resource type="GDScript" id="GDScript_arcyb"]
+script/source = "extends RayCast2D
+
+
+func _physics_process(delta: float) -> void:
+	var collider := get_collider()
+	if collider is HHBox:
+		collider.hurt_from_null(5.0, delta)
+	var end:Vector2
+	if is_colliding():
+		end = to_local(get_collision_point())
+	else:
+		end = target_position
+	$Line2D.set_point_position(1, end)
+"
+
+[node name="Laser" type="RayCast2D"]
+collision_mask = 3221225473
+collide_with_areas = true
+script = SubResource("GDScript_arcyb")
+
+[node name="Line2D" type="Line2D" parent="."]
+z_index = -2
+points = PackedVector2Array(0, 0, 0, 0)
+default_color = Color(1, 0.33203125, 0.33203125, 1)
+begin_cap_mode = 2
+end_cap_mode = 2

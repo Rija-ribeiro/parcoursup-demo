@@ -1,0 +1,279 @@
+[gd_scene load_steps=6 format=3 uid="uid://dw2dr4lbnx4in"]
+
+[sub_resource type="GDScript" id="GDScript_3ij2b"]
+resource_name = "main_script"
+script/source = "extends Node2D
+signal save_game
+var is_enabled:bool
+
+var settings:Settings
+var save:Save
+
+@onready var spawner:MultiplayerSpawner = $MultiplayerSpawner
+@onready var camera:Camera2D = $Camera2D
+@onready var GI = $GI
+
+
+func _ready() -> void:
+	#Engine.time_scale = 0.3
+	for path in Scene.path_shortcut.values():
+		spawner.add_spawnable_scene(path)
+	multiplayer.peer_connected.connect(on_peer_connected)
+	multiplayer.peer_disconnected.connect(on_peer_disconnected)
+	multiplayer.server_disconnected.connect(on_server_disconnected)
+
+func _physics_process(delta: float) -> void:
+	if not multiplayer.is_server(): return
+	if is_enabled:
+		save.time += delta
+
+func go_to(level:String, id:int) -> void:
+	if not multiplayer.is_server(): return
+	await GI.hide_level.call()
+	save_game.emit()
+	for child in $LevelObjects.get_children():
+		if not child.is_in_group(&\"MultiLevel\"):
+			child.queue_free()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	spawn(Scene.construct(level))
+	var player_pos:Vector2
+	for door:Node2D in get_tree().get_nodes_in_group(&\"level_door\"):
+		if door.id == id:
+			player_pos = door.global_position
+	for player:RigidBody2D in get_tree().get_nodes_in_group(&\"Player\"):
+		player.global_position = player_pos
+		player.linear_velocity = Vector2.ZERO
+		player.angular_velocity = 0.0
+		player.rotation = 0.0
+	await get_tree().physics_frame
+	camera.teleport()
+	save.last_level = level
+	GI.show_level.call()
+
+func spawn(node:Node): $LevelObjects.add_child(node,true)
+
+func host_game(s:Save) -> void:
+	assert(not is_enabled)
+	save = s
+	var peer := ENetMultiplayerPeer.new()
+	peer.create_server(settings.multiplayer_port)
+	multiplayer.multiplayer_peer = peer
+	spawn(Scene.construct(save.last_level))
+	spawn(Scene.construct_player(save.last_checkpoint, 1))
+
+	is_enabled = true
+	GI.show_level.call()
+
+func join_game(server_IP:String) -> void:
+	assert(not is_enabled)
+	var peer := ENetMultiplayerPeer.new()
+	peer.create_client(server_IP, settings.multiplayer_port)
+	multiplayer.multiplayer_peer = peer
+	await multiplayer.connected_to_server
+	GI.show_level.call()
+	is_enabled = true
+
+func on_peer_connected(pid:int) -> void:
+	if not multiplayer.is_server(): return
+	if not is_enabled: return
+	spawn(Scene.construct_player(save.last_checkpoint, pid))
+
+func on_peer_disconnected(pid:int) -> void:
+	if not multiplayer.is_server(): return
+	if not is_enabled: return
+	var player = $LevelObjects.get_node(\"player\"+str(pid))
+	if is_instance_valid(player):
+		player.queue_free()
+
+func on_server_disconnected():
+	GI.hide_level.call()
+	$GI/server_disconnected.show()
+	multiplayer.multiplayer_peer = null
+	is_enabled = false
+
+func quit() -> void:
+	$GI/server_disconnected.hide()
+	if not is_enabled: return
+	if multiplayer.is_server():
+		save_game.emit()
+		ResourceSaver.save(save)
+	await GI.hide_level.call()
+	for child in $LevelObjects.get_children():
+		child.queue_free()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	multiplayer.multiplayer_peer = null
+	is_enabled = false
+"
+
+[sub_resource type="GDScript" id="GDScript_tieos"]
+script/source = "extends Camera2D
+
+var noise = FastNoiseLite.new()
+var target:Node2D
+var shaking_power:int
+var shaking_cooldown:float
+
+
+func shake(power:int):
+	if power>30:
+		push_warning(\"un tremblement de plus de 30 peut générer des bugs\")
+	if shaking_cooldown>0.0:
+		shaking_power = maxi(power, shaking_power)
+	else:
+		shaking_power = power
+		shaking_cooldown = 0.1
+
+func teleport() -> void:
+	position = target.position
+	force_update_scroll()
+	force_update_transform()
+	reset_smoothing()
+
+func _physics_process(delta) -> void:
+	if not is_instance_valid(target):
+		return
+	if shaking_cooldown:
+		shaking_cooldown -= delta
+		var t := Time.get_ticks_msec()*Engine.time_scale
+		offset = shaking_power*Vector2(
+			noise.get_noise_1d(t),
+			noise.get_noise_1d(t+1000)
+		)
+	else:
+		offset = Vector2.ZERO
+	position = Vector2(target.position)
+	if target is RigidBody2D:
+		rotation = Vector2.DOWN.angle_to(target.get_gravity())
+"
+
+[sub_resource type="GDScript" id="GDScript_3jrmo"]
+resource_name = "GI"
+script/source = "extends CanvasLayer
+
+@onready var say:Callable = $Dialogs.say
+@onready var show_level:Callable = $Cover.show_level
+@onready var hide_level:Callable = $Cover.hide_level
+@onready var level_hided:Signal = $Cover.level_hided
+"
+
+[sub_resource type="GDScript" id="GDScript_yyfhd"]
+script/source = "extends Label
+
+var is_runing:bool
+
+func say(dialog:Dialog) -> void:
+	if is_runing:
+		return
+	is_runing = true
+	var line_num := 0
+	text = \"\"
+	while line_num < dialog.lenght():
+		text = dialog.get_line(line_num)
+		visible_characters = 0
+		while visible_characters <= dialog.line_len(line_num):
+			visible_characters += 1
+			await get_tree().create_timer(0.03).timeout
+		await get_tree().create_timer(1.5).timeout
+		line_num += 1
+	text = \"\"
+	is_runing = false
+"
+
+[sub_resource type="GDScript" id="GDScript_si8i1"]
+resource_name = "cover"
+script/source = "extends ColorRect
+
+signal level_hided
+signal level_showed
+
+var alfa_direction:int
+
+func hide_level():
+	alfa_direction = 1
+	await level_hided
+
+func show_level():
+	alfa_direction = -1
+	await level_showed
+
+func _process(delta: float) -> void:
+	if alfa_direction:
+		modulate.a += delta*alfa_direction*4
+		if modulate.a<0:
+			modulate.a = 0
+			alfa_direction = 0
+			level_showed.emit()
+		if modulate.a>1:
+			modulate.a = 1
+			alfa_direction = 0
+			level_hided.emit()
+"
+
+[node name="World" type="Node2D"]
+script = SubResource("GDScript_3ij2b")
+
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="."]
+_spawnable_scenes = PackedStringArray("uid://b1uvq3wcphqu6")
+spawn_path = NodePath("../LevelObjects")
+
+[node name="LevelObjects" type="Node2D" parent="."]
+
+[node name="Camera2D" type="Camera2D" parent="."]
+ignore_rotation = false
+process_callback = 0
+limit_smoothed = true
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+rotation_smoothing_enabled = true
+script = SubResource("GDScript_tieos")
+
+[node name="GI" type="CanvasLayer" parent="."]
+layer = 2
+visible = false
+script = SubResource("GDScript_3jrmo")
+
+[node name="Dialogs" type="Label" parent="GI"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -448.0
+offset_top = 128.0
+offset_right = 448.0
+offset_bottom = 192.0
+grow_horizontal = 2
+horizontal_alignment = 1
+max_lines_visible = 1
+visible_characters_behavior = 1
+script = SubResource("GDScript_yyfhd")
+
+[node name="Cover" type="ColorRect" parent="GI"]
+process_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+script = SubResource("GDScript_si8i1")
+
+[node name="server_disconnected" type="Label" parent="GI"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -224.0
+offset_top = -61.5
+offset_right = 224.0
+offset_bottom = 61.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.797466, 0.243797, 0.19338, 1)
+text = "The server was disconnected.
+Press echap to exit."
+horizontal_alignment = 1
+vertical_alignment = 1

@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3 uid="uid://cvpqgv7r066ew"]
+
+[ext_resource type="Script" uid="uid://bxp8vgxk81l0a" path="res://scripts/classes/physics/ColoredShape2D.gd" id="1_gfum1"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_kfld3"]
+friction = 0.1
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_tsduy"]
+radius = 30.0
+
+[node name="Balon" type="RigidBody2D" groups=["Grabable"]]
+collision_layer = 4097
+collision_mask = 4097
+mass = 0.5
+physics_material_override = SubResource("PhysicsMaterial_kfld3")
+gravity_scale = -1.0
+linear_damp = 0.1
+
+[node name="ColoredShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -15)
+shape = SubResource("CircleShape2D_tsduy")
+script = ExtResource("1_gfum1")
+metadata/_custom_type_script = "uid://bxp8vgxk81l0a"

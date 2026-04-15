@@ -1,0 +1,182 @@
+[gd_resource type="Theme" load_steps=28 format=3 uid="uid://0dfa3jxkqes3"]
+
+[ext_resource type="FontFile" uid="uid://185x6ds2hva" path="res://assets/fonts/font.ttf" id="1_rcy47"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hivfg"]
+content_margin_left = 10.0
+content_margin_right = 10.0
+bg_color = Color(0.1, 0.1, 0.1, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.2, 0.2, 0.2, 1)
+corner_radius_top_left = 15
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_588qn"]
+content_margin_left = 10.0
+content_margin_right = 10.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 15
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pbrwv"]
+content_margin_left = 10.0
+content_margin_right = 10.0
+bg_color = Color(0.1, 0.1, 0.1, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 15
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pi7dv"]
+content_margin_left = 10.0
+content_margin_right = 10.0
+bg_color = Color(0.05, 0.05, 0.05, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.560955, 0.560955, 0.560955, 1)
+corner_radius_top_left = 15
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vkfgb"]
+content_margin_left = 10.0
+content_margin_right = 10.0
+bg_color = Color(0.15, 0.15, 0.15, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.560955, 0.560955, 0.560955, 1)
+corner_radius_top_left = 15
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_mnj35"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_nr7cn"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ece4p"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_fwh6y"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_6gs13"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hx5ib"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_8ya3i"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hyonr"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_33dba"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_osffv"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_8ro8a"]
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_qw80d"]
+color = Color(0.427493, 0.427493, 0.427493, 1)
+thickness = 4
+
+[sub_resource type="Image" id="Image_cstew"]
+data = {
+"data": PackedByteArray(255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 23, 254, 254, 254, 133, 254, 254, 254, 209, 254, 254, 254, 244, 254, 254, 254, 244, 254, 254, 254, 209, 254, 254, 254, 132, 255, 255, 255, 22, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 87, 254, 254, 254, 244, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 243, 255, 255, 255, 84, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 87, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 255, 255, 255, 84, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 23, 254, 254, 254, 244, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 242, 255, 255, 255, 21, 255, 255, 255, 0, 255, 255, 255, 0, 254, 254, 254, 133, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 130, 255, 255, 255, 0, 255, 255, 255, 0, 254, 254, 254, 209, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 207, 255, 255, 255, 0, 255, 255, 255, 0, 254, 254, 254, 244, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 243, 255, 255, 255, 0, 255, 255, 255, 0, 254, 254, 254, 244, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 242, 255, 255, 255, 0, 255, 255, 255, 0, 254, 254, 254, 209, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 206, 255, 255, 255, 0, 255, 255, 255, 0, 254, 254, 254, 132, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 129, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 22, 254, 254, 254, 243, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 241, 255, 255, 255, 20, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 84, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 255, 255, 255, 81, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 84, 254, 254, 254, 242, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 255, 254, 254, 254, 241, 255, 255, 255, 81, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 21, 254, 254, 254, 130, 254, 254, 254, 207, 254, 254, 254, 243, 254, 254, 254, 242, 254, 254, 254, 206, 254, 254, 254, 129, 255, 255, 255, 20, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0),
+"format": "RGBA8",
+"height": 16,
+"mipmaps": false,
+"width": 16
+}
+
+[sub_resource type="ImageTexture" id="ImageTexture_qn7hm"]
+image = SubResource("Image_cstew")
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_0gxl5"]
+color = Color(1, 1, 1, 1)
+thickness = 7
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_w55tb"]
+color = Color(1, 1, 1, 1)
+thickness = 7
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_6ynso"]
+color = Color(0.509286, 0.509286, 0.509286, 1)
+thickness = 7
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_oge78"]
+content_margin_left = 20.0
+content_margin_right = 30.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_aouod"]
+content_margin_left = 20.0
+content_margin_right = 20.0
+bg_color = Color(0.136826, 0.136826, 0.136826, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_s8fs3"]
+content_margin_left = 20.0
+content_margin_right = 20.0
+bg_color = Color(0.0807833, 0.0807834, 0.0807833, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.560955, 0.560955, 0.560955, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pup65"]
+content_margin_left = 20.0
+content_margin_top = 20.0
+content_margin_right = 20.0
+content_margin_bottom = 20.0
+bg_color = Color(0.0475577, 0.0475576, 0.0475576, 1)
+
+[resource]
+default_font = ExtResource("1_rcy47")
+Button/colors/font_disabled_color = Color(0.203922, 0.203922, 0.203922, 1)
+Button/font_sizes/font_size = 40
+Button/styles/disabled = SubResource("StyleBoxFlat_hivfg")
+Button/styles/focus = SubResource("StyleBoxFlat_588qn")
+Button/styles/hover = SubResource("StyleBoxFlat_pbrwv")
+Button/styles/normal = SubResource("StyleBoxFlat_pi7dv")
+Button/styles/pressed = SubResource("StyleBoxFlat_vkfgb")
+CheckButton/styles/disabled = SubResource("StyleBoxEmpty_mnj35")
+CheckButton/styles/disabled_mirrored = SubResource("StyleBoxEmpty_nr7cn")
+CheckButton/styles/focus = SubResource("StyleBoxEmpty_ece4p")
+CheckButton/styles/hover = SubResource("StyleBoxEmpty_fwh6y")
+CheckButton/styles/hover_mirrored = SubResource("StyleBoxEmpty_6gs13")
+CheckButton/styles/hover_pressed = SubResource("StyleBoxEmpty_hx5ib")
+CheckButton/styles/hover_pressed_mirrored = SubResource("StyleBoxEmpty_8ya3i")
+CheckButton/styles/normal = SubResource("StyleBoxEmpty_hyonr")
+CheckButton/styles/normal_mirrored = SubResource("StyleBoxEmpty_33dba")
+CheckButton/styles/pressed = SubResource("StyleBoxEmpty_osffv")
+CheckButton/styles/pressed_mirrored = SubResource("StyleBoxEmpty_8ro8a")
+FoldableContainer/font_sizes/font_size = 30
+HSeparator/styles/separator = SubResource("StyleBoxLine_qw80d")
+HSlider/icons/grabber = SubResource("ImageTexture_qn7hm")
+HSlider/styles/grabber_area = SubResource("StyleBoxLine_0gxl5")
+HSlider/styles/grabber_area_highlight = SubResource("StyleBoxLine_w55tb")
+HSlider/styles/slider = SubResource("StyleBoxLine_6ynso")
+Label/colors/font_outline_color = Color(0, 0, 0, 1)
+Label/constants/outline_size = 9
+Label/font_sizes/font_size = 35
+Label/styles/normal = SubResource("StyleBoxEmpty_oge78")
+LineEdit/font_sizes/font_size = 40
+LineEdit/styles/focus = SubResource("StyleBoxFlat_aouod")
+LineEdit/styles/normal = SubResource("StyleBoxFlat_s8fs3")
+TabContainer/styles/panel = SubResource("StyleBoxFlat_pup65")

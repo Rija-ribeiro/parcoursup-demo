@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3 uid="uid://cjna2x842h8ix"]
+
+[sub_resource type="GDScript" id="GDScript_6eogh"]
+
+[node name="Bomb" type="Node2D"]
+script = SubResource("GDScript_6eogh")
+
+[node name="Area2D" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2

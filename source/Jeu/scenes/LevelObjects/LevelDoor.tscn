@@ -1,0 +1,91 @@
+[gd_scene load_steps=7 format=3 uid="uid://d1x1c1qtj0wsw"]
+
+[ext_resource type="PackedScene" uid="uid://67ija2ircqrl" path="res://scenes/LevelObjects/Checkpoint.tscn" id="1_ka5t1"]
+
+[sub_resource type="GDScript" id="GDScript_3wmar"]
+resource_name = "main"
+script/source = "extends Area2D
+
+@export var id:int
+@export var target_level:String
+@export var target_id:int
+@export var side:Side
+@export var is_in_screen:bool
+const aditive_force = 1000.0
+enum states{idle, repulse, attract, level_exit}
+var state:states
+
+func _ready() -> void:
+	if is_in_screen:
+		$Sprite2D.show()
+		$Sprite2D.rotation = PI*side/2.0
+	await get_tree().create_timer(0.25).timeout
+	state = states.repulse
+	
+
+func _physics_process(_delta: float) -> void:
+	var bodies = get_overlapping_bodies()
+	if state != states.idle:
+		for body in bodies:
+			if body is RigidBody2D:
+				var force := Vector2.from_angle(PI*(side+2)/2)*aditive_force
+				if state==states.repulse:
+					force *= -2
+				if state==states.level_exit:
+					force *= 10
+				force -= body.get_gravity()
+				body.apply_central_force(force)
+
+	match state:
+		states.repulse:
+			if target_level and not len(bodies):
+				state = states.attract
+		states.attract:
+			var d = len($detector.get_overlapping_bodies())
+			if d==get_tree().get_node_count_in_group(&\"Player\"):
+				state = states.level_exit
+				World.go_to(target_level, target_id)
+				return
+"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3wmar"]
+size = Vector2(176, 176)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_eqku2"]
+size = Vector2(64, 64)
+
+[sub_resource type="Gradient" id="Gradient_ka5t1"]
+interpolation_mode = 2
+offsets = PackedFloat32Array(0, 0.5)
+colors = PackedColorArray(0, 0, 0, 0, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_qpfdf"]
+gradient = SubResource("Gradient_ka5t1")
+width = 128
+height = 128
+fill_from = Vector2(1, 0.5)
+fill_to = Vector2(0.5, 0.5)
+
+[node name="level_door" type="Area2D" groups=["level_door"]]
+z_index = 10
+collision_layer = 0
+collision_mask = 256
+script = SubResource("GDScript_3wmar")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_3wmar")
+
+[node name="detector" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 256
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="detector"]
+shape = SubResource("RectangleShape2D_eqku2")
+
+[node name="CheckPoint" parent="." instance=ExtResource("1_ka5t1")]
+visible = false
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+visible = false
+texture = SubResource("GradientTexture2D_qpfdf")
+offset = Vector2(24, 0)

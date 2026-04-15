@@ -1,0 +1,165 @@
+[gd_scene load_steps=16 format=3 uid="uid://bd5fls0yp0kr1"]
+
+[ext_resource type="Script" uid="uid://b7attvksjlrkb" path="res://scripts/classes/detectors/HHBox.gd" id="1_hyos5"]
+
+[sub_resource type="GDScript" id="GDScript_dewro"]
+script/source = "extends Node2D
+
+const SMOKE_TIME = 0.75
+
+var collision_particle_delay:float
+@export var height = 64.0:
+	set(value):
+		(func() -> void:
+			$fire.lifetime = height/1000.0
+			$HHBox/CollisionShape2D.shape.size.y = height
+			$HHBox/CollisionShape2D.position.y = -height/2.0
+		).call_deferred()
+		height = value
+
+@export var event:GameEvent:
+	set(value):
+		if Engine.is_editor_hint():
+			event = value
+			return
+		if is_instance_valid(event):
+			event.triggered_changed.disconnect(
+				func f(v:bool): enabled = v
+			)
+		event = value
+		if is_instance_valid(event):
+			event.triggered_changed.connect(
+				func f(v:bool): enabled = v
+			)
+
+@export_range(SMOKE_TIME, 5) var safe_time:float
+
+var enabled:bool:
+	set(value):
+		if value == enabled: return
+		enabled = value
+		if enabled:
+			collision_particle_delay = SMOKE_TIME
+			$smoke.emitting = true
+		else:
+			$HHBox/CollisionShape2D.set_disabled.call_deferred(true)
+			$smoke.emitting = false
+			$fire.emitting = false
+
+var time:float
+
+func _physics_process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
+	if not is_instance_valid(event):
+		time += delta
+		if enabled:
+			if time>SMOKE_TIME+1:
+				enabled = false
+				time = 0.0
+		elif time>safe_time-SMOKE_TIME:
+			enabled = true
+			time = 0.0
+	if collision_particle_delay>0.0:
+		collision_particle_delay -= delta
+		if collision_particle_delay<=0.0:
+			if enabled:
+				$smoke.emitting = false
+				$fire.emitting = true
+				$HHBox.hit_enabled = true
+				$HHBox/CollisionShape2D.set_disabled.call_deferred(false)
+"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_nusbw"]
+size = Vector2(16, 64)
+
+[sub_resource type="Gradient" id="Gradient_nusbw"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_nham6"]
+gradient = SubResource("Gradient_nusbw")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="Gradient_nham6"]
+offsets = PackedFloat32Array(0, 0)
+colors = PackedColorArray(1, 1, 1, 1, 0.765625, 0.70031977, 0.6370239, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_0wn87"]
+gradient = SubResource("Gradient_nham6")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_nusbw"]
+direction = Vector3(0, -1, 0)
+spread = 15.0
+initial_velocity_min = 500.0
+initial_velocity_max = 500.0
+gravity = Vector3(0, 0, 0)
+color_ramp = SubResource("GradientTexture1D_0wn87")
+
+[sub_resource type="Gradient" id="Gradient_dewro"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_m3k13"]
+gradient = SubResource("Gradient_dewro")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="Gradient_m3k13"]
+offsets = PackedFloat32Array(0, 0.14371258, 0.19760479, 1)
+colors = PackedColorArray(0.13725491, 0.44705883, 0.91764706, 1, 0.9372549, 0.9137255, 0.89411765, 1, 0.972549, 0.73333335, 0.27450982, 1, 0.54509807, 0.031372543, 0.27218136, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_nusbw"]
+gradient = SubResource("Gradient_m3k13")
+
+[sub_resource type="Curve" id="Curve_1xa4g"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.28037384, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.516854), -1.6316203, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_xj6c0"]
+curve = SubResource("Curve_1xa4g")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_m3k13"]
+direction = Vector3(0, -1, 0)
+spread = 0.0
+initial_velocity_min = 1000.0
+initial_velocity_max = 1000.0
+gravity = Vector3(0, 0, 0)
+scale_curve = SubResource("CurveTexture_xj6c0")
+color_ramp = SubResource("GradientTexture1D_nusbw")
+
+[node name="Fire" type="Node2D"]
+script = SubResource("GDScript_dewro")
+
+[node name="HHBox" type="Area2D" parent="."]
+collision_layer = 2147483648
+collision_mask = 2147483648
+script = ExtResource("1_hyos5")
+damage = 1.0
+hit_on = 1
+metadata/_custom_type_script = "uid://b7attvksjlrkb"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HHBox"]
+shape = SubResource("RectangleShape2D_nusbw")
+disabled = true
+
+[node name="smoke" type="GPUParticles2D" parent="."]
+emitting = false
+texture = SubResource("GradientTexture2D_nham6")
+lifetime = 0.1
+process_material = SubResource("ParticleProcessMaterial_nusbw")
+
+[node name="fire" type="GPUParticles2D" parent="."]
+emitting = false
+amount = 30
+texture = SubResource("GradientTexture2D_m3k13")
+lifetime = 0.064
+visibility_rect = Rect2(-192, -192, 384, 384)
+trail_lifetime = 0.32
+trail_section_subdivisions = 1
+process_material = SubResource("ParticleProcessMaterial_m3k13")

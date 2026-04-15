@@ -1,0 +1,35 @@
+[gd_scene load_steps=3 format=3 uid="uid://blb1hfp3uspd3"]
+
+[ext_resource type="Script" uid="uid://drfanhose6jau" path="res://scripts/classes/detectors/GroupDetector.gd" id="1_mw55v"]
+
+[sub_resource type="GDScript" id="GDScript_n3ev8"]
+resource_name = "main"
+script/source = "extends Node2D
+
+func shoot() -> void:
+	var node:Node2D = $GroupDetector.first()
+	if is_instance_valid(node):
+		var bullet:Node2D = Scene.construct(\"bullet\")
+		bullet.global_position = to_global(Vector2.ZERO)
+		bullet.rotation = get_angle_to(node.global_position)
+		World.spawn(bullet)
+"
+
+[node name="Sniper" type="Node2D"]
+script = SubResource("GDScript_n3ev8")
+
+[node name="GroupDetector" type="RayCast2D" parent="."]
+script = ExtResource("1_mw55v")
+group = &"Player"
+metadata/_custom_type_script = "uid://drfanhose6jau"
+
+[node name="Polygon2D" type="Polygon2D" parent="GroupDetector"]
+color = Color(0.609375, 0.2975464, 0.2975464, 1)
+polygon = PackedVector2Array(-8, -16, 8, -16, 16, -8, 16, 8, 8, 16, -8, 16, -16, 8, -16, -8)
+
+[node name="Timer" type="Timer" parent="."]
+process_callback = 0
+wait_time = 0.2
+autostart = true
+
+[connection signal="timeout" from="Timer" to="." method="shoot"]

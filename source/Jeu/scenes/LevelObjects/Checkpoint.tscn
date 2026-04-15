@@ -1,0 +1,31 @@
+[gd_scene load_steps=4 format=3 uid="uid://67ija2ircqrl"]
+
+[ext_resource type="Texture2D" uid="uid://djpyip07oo6ml" path="res://assets/sprites/CheckPoint.png" id="1_y8cfu"]
+
+[sub_resource type="GDScript" id="GDScript_akyni"]
+script/source = "extends Area2D
+
+func _ready() -> void:
+	hide()
+	if not multiplayer.is_server(): return
+	body_entered.connect(
+		func(body):
+			if body is not PhysicsBody2D: return
+			body.last_checkpoint = global_position
+			World.save.last_checkpoint = global_position
+	)
+"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ebc1o"]
+size = Vector2(128, 128)
+
+[node name="CheckPoint" type="Area2D"]
+collision_layer = 0
+collision_mask = 256
+script = SubResource("GDScript_akyni")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_ebc1o")
+
+[node name="CheckPoint" type="Sprite2D" parent="."]
+texture = ExtResource("1_y8cfu")

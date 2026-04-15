@@ -1,0 +1,95 @@
+[gd_scene load_steps=3 format=3 uid="uid://dkr4wwjn3o7uw"]
+
+[ext_resource type="Texture2D" uid="uid://dk4cvadhdpe5o" path="res://assets/sprites/line textures/rail.png" id="1_woade"]
+
+[sub_resource type="GDScript" id="GDScript_faiv1"]
+script/source = "@tool
+extends Path2D
+@export var rail_texture:Texture2D:
+	set(value):
+		rail_texture = value
+		update()
+@export var event:EventLogic
+@export var target:Node2D:
+	set(value):
+		target = value
+		update()
+@export_subgroup(\"Velocity\")
+@export var ratio_velocity_mod:bool
+@export var velocity:float = 200
+@export_subgroup(\"transform\")
+@export var rotates := false:
+	set(value):
+		rotates = value
+		update()
+@export_range(0, 1) var initial_pos:float:
+	set(value):
+		initial_pos = value
+		update()
+var closed:bool
+var direction := 1
+
+func _ready() -> void:
+	curve.changed.connect(update)
+	update()
+
+func update():
+	if not is_node_ready(): return
+	closed = curve.get_point_position(0).is_equal_approx(
+		curve.get_point_position(curve.point_count-1))
+	$PathFollow/Remote.remote_path = $PathFollow/Remote.get_path_to(target)
+	$PathFollow.progress_ratio = initial_pos
+	$PathFollow.loop = closed
+	$PathFollow.rotates = rotates
+	$PathFollow/Remote.update_rotation = rotates
+	if is_instance_valid(rail_texture):
+		$Line.show()
+		$Line.texture = rail_texture
+		$Line.closed = closed
+		$Line.clear_points()
+		for i in range(0, curve.get_baked_length(), curve.bake_interval):
+			$Line.add_point(curve.sample_baked(i))
+	else:
+		$Line.hide()
+
+func _physics_process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
+	if is_instance_valid(event):
+		if not event.is_triggered:
+			return
+	var ratio_move:float
+	if ratio_velocity_mod: ratio_move = velocity
+	else: ratio_move = velocity/curve.get_baked_length()
+	ratio_move *= delta
+	if closed:
+		$PathFollow.progress_ratio += ratio_move
+	else:
+		ratio_move *= direction
+		var new_progress_ratio:float = $PathFollow.progress_ratio+ratio_move
+		if new_progress_ratio > 1:
+			new_progress_ratio = 1
+			direction *= -1
+		if new_progress_ratio < 0:
+			new_progress_ratio = 0
+			direction *= -1
+		$PathFollow.progress_ratio = new_progress_ratio
+"
+
+[node name="Rail" type="Path2D"]
+script = SubResource("GDScript_faiv1")
+
+[node name="PathFollow" type="PathFollow2D" parent="."]
+rotates = false
+
+[node name="Remote" type="RemoteTransform2D" parent="PathFollow"]
+update_rotation = false
+update_scale = false
+
+[node name="Line" type="Line2D" parent="."]
+z_index = -4
+texture_repeat = 2
+width = 30.0
+texture = ExtResource("1_woade")
+texture_mode = 1
+joint_mode = 2
